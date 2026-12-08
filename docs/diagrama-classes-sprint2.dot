@@ -1,0 +1,42 @@
+digraph SistemaHospitalar {
+  graph [label="Sistema Hospitalar — Sprint 2\nDaniel Heber de Souza Godinho | Programação Modular",
+         labelloc=t, fontsize=21, fontname="DejaVu Sans", rankdir=TB, pad=0.35,
+         nodesep=0.4, ranksep=1.1, splines=polyline, bgcolor="white"];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style="filled", fillcolor="#f6f8f5", color="#456b54", margin="0.12,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#5d7768", arrowsize=0.7];
+
+  Paciente [label="{Paciente| - id: UUID\l - nome: String\l - cpf: String\l - dataNascimento: LocalDate\l - telefone: String\l - endereco: String\l - email: String\l| + atualizar(...): void\l}"];
+  ProfissionalSaude [label="{ProfissionalSaude (abstrata)| - id: UUID\l - nome: String\l - registroProfissional: String\l - telefone: String\l - email: String\l| + getCategoria(): CategoriaProfissional\l + getEspecialidade(): String\l}"];
+  ClinicoGeral [label="{ClinicoGeral| + getCategoria()\l + getEspecialidade()\l}"];
+  MedicoEspecialista [label="{MedicoEspecialista| - especialidade: String\l| + alterarEspecialidade(String): void\l}"];
+  Cirurgiao [label="{Cirurgiao| - areaCirurgica: String\l| + alterarAreaCirurgica(String): void\l}"];
+  Encaminhamento [label="{Encaminhamento| - id: UUID\l - paciente: Paciente\l - clinico: ClinicoGeral\l - especialidadeDestino: String\l - justificativa: String\l - dataHora: LocalDateTime\l}"];
+  Atendimento [label="{Atendimento (abstrata)| - id: UUID\l - paciente: Paciente\l - profissional: ProfissionalSaude\l - dataHora: LocalDateTime\l - observacoes: String\l| + validarCondicoes(): void\l}"];
+  Consulta [label="{Consulta (abstrata)| - motivo: String\l - situacao: SituacaoConsulta\l| + mudarSituacao(...): void\l + atualizarObservacoes(String): void\l + ocupaAgenda(): boolean\l}"];
+  ConsultaRotina [label="{ConsultaRotina| + validarCondicoes(): void\l}"];
+  ConsultaEspecializada [label="{ConsultaEspecializada| - especialidadeSolicitada: String\l| + validarCondicoes(): void\l}"];
+  AtendimentoEmergencia [label="{AtendimentoEmergencia| - prioridade: PrioridadeEmergencia\l - situacao: SituacaoEmergencia\l| + mudarSituacao(...): void\l}"];
+  ProcedimentoCirurgico [label="{ProcedimentoCirurgico| - descricao: String\l - tipoCirurgia: String\l - observacoesPreOperatorias: String\l - observacoesPosOperatorias: String\l - dataHoraEfetiva: LocalDateTime\l - situacao: SituacaoCirurgia\l| + iniciar(LocalDateTime): void\l + concluir(String): void\l + cancelar(): void\l}"];
+  Quarto [label="{Quarto| - id: UUID\l - numero: String\l - andar: int\l - capacidadeMaxima: int\l - tipo: TipoQuarto\l| + temVaga(long): boolean\l + vagasLivres(long): long\l + situacao(long): String\l}"];
+  Internacao [label="{Internacao| - id: UUID\l - dataEntrada: LocalDate\l - dataPrevistaAlta: LocalDate\l - dataEfetivaAlta: LocalDate [0..1]\l - observacoes: String\l| + darAlta(LocalDate): void\l + emAndamento(): boolean\l}"];
+  HistoricoMedico [label="{HistoricoMedico (valor derivado)| - pacienteId: UUID\l - consultasConcluidas: List Consulta\l - internacoes: List Internacao\l| + listarConsultas(): List\l + listarInternacoes(): List\l + consultarObservacoes(): List\l}", fillcolor="#fff8e7", color="#9b8540"];
+
+  ClinicoGeral -> ProfissionalSaude [arrowhead=empty, label="herda"];
+  MedicoEspecialista -> ProfissionalSaude [arrowhead=empty];
+  Cirurgiao -> ProfissionalSaude [arrowhead=empty];
+  ClinicoGeral -> Encaminhamento [label="1 : 0..*", arrowhead=none];
+  Paciente -> Encaminhamento [label="1 : 0..*", arrowhead=none];
+  Consulta -> Atendimento [arrowhead=empty, label="herda"];
+  ConsultaRotina -> Consulta [arrowhead=empty];
+  ConsultaEspecializada -> Consulta [arrowhead=empty];
+  AtendimentoEmergencia -> Atendimento [arrowhead=empty];
+  ProcedimentoCirurgico -> Atendimento [arrowhead=empty];
+  Paciente -> Atendimento [label="1 : 0..*", arrowhead=none];
+  ProfissionalSaude -> Atendimento [label="1 : 0..*", arrowhead=none];
+  Paciente -> Internacao [label="1 : 0..*", arrowhead=none];
+  ProfissionalSaude -> Internacao [label="1 : 0..*", arrowhead=none];
+  Quarto -> Internacao [label="1 : 0..*", arrowhead=none];
+  Paciente -> HistoricoMedico [style=dashed, label="1 : 1", arrowhead=none];
+  Internacao -> HistoricoMedico [style=dashed, label="0..*", arrowhead=none];
+  Consulta -> HistoricoMedico [style=dashed, label="0..* concluídas", arrowhead=none];
+}

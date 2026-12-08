@@ -1,0 +1,181 @@
+### Use com extensão REST Client no VS Code ou HTTP Client do IntelliJ.
+### Execute os cadastros primeiro. Copie cada UUID retornado e substitua as variáveis abaixo.
+@base = http://localhost:8080
+@pacienteId = COLE_UUID_PACIENTE
+@profissionalId = COLE_UUID_CLINICO
+@cirurgiaoId = COLE_UUID_CIRURGIAO
+@quartoId = COLE_UUID_QUARTO
+@consultaId = COLE_UUID_CONSULTA
+@internacaoId = COLE_UUID_INTERNACAO
+@cirurgiaId = COLE_UUID_CIRURGIA
+
+### Verificar a aplicação
+GET {{base}}/
+
+### Cadastrar paciente
+POST {{base}}/pacientes
+Content-Type: application/json
+
+{
+  "nome": "Maria Souza",
+  "cpf": "12345678901",
+  "dataNascimento": "1998-04-15",
+  "telefone": "31999990001",
+  "endereco": "Rua A, 100, Belo Horizonte",
+  "email": "maria@example.com"
+}
+
+### Cadastrar clínico geral
+POST {{base}}/profissionais
+Content-Type: application/json
+
+{
+  "nome": "Dr. Paulo Silva",
+  "registroProfissional": "CRM-MG-10001",
+  "telefone": "31999990002",
+  "email": "paulo@example.com",
+  "categoria": "CLINICO_GERAL"
+}
+
+### Cadastrar especialista em cardiologia
+POST {{base}}/profissionais
+Content-Type: application/json
+
+{
+  "nome": "Dra. Ana Costa",
+  "registroProfissional": "CRM-MG-10002",
+  "telefone": "31999990003",
+  "email": "ana@example.com",
+  "categoria": "ESPECIALISTA",
+  "especialidade": "Cardiologia"
+}
+
+### Cadastrar cirurgião
+POST {{base}}/profissionais
+Content-Type: application/json
+
+{
+  "nome": "Dr. Ricardo Lima",
+  "registroProfissional": "CRM-MG-10003",
+  "telefone": "31999990004",
+  "email": "ricardo@example.com",
+  "categoria": "CIRURGIAO",
+  "areaCirurgica": "Ortopedia"
+}
+
+### Filtrar médicos por área de atuação
+GET {{base}}/profissionais?especialidade=Cardiologia
+
+### Encaminhar paciente para cardiologia (origem: clínico geral)
+POST {{base}}/encaminhamentos
+Content-Type: application/json
+
+{
+  "pacienteId": "{{pacienteId}}",
+  "clinicoId": "{{profissionalId}}",
+  "especialidadeDestino": "Cardiologia",
+  "justificativa": "Encaminhamento após avaliação inicial",
+  "dataHora": "2030-03-01T15:00:00"
+}
+
+### Cadastrar quarto
+POST {{base}}/quartos
+Content-Type: application/json
+
+{
+  "numero": "201",
+  "andar": 2,
+  "capacidadeMaxima": 1,
+  "tipo": "INDIVIDUAL"
+}
+
+### Agendar consulta de rotina
+POST {{base}}/consultas
+Content-Type: application/json
+
+{
+  "pacienteId": "{{pacienteId}}",
+  "profissionalId": "{{profissionalId}}",
+  "dataHora": "2030-03-01T14:30:00",
+  "tipo": "ROTINA",
+  "motivo": "Avaliação inicial"
+}
+
+### Confirmar consulta
+PATCH {{base}}/consultas/{{consultaId}}/situacao
+Content-Type: application/json
+
+{"situacao": "CONFIRMADA"}
+
+### Iniciar consulta
+PATCH {{base}}/consultas/{{consultaId}}/situacao
+Content-Type: application/json
+
+{"situacao": "EM_ATENDIMENTO"}
+
+### Concluir consulta
+PATCH {{base}}/consultas/{{consultaId}}/situacao
+Content-Type: application/json
+
+{"situacao": "CONCLUIDA", "observacoes": "Paciente orientada"}
+
+### Internar paciente
+POST {{base}}/internacoes
+Content-Type: application/json
+
+{
+  "pacienteId": "{{pacienteId}}",
+  "profissionalId": "{{profissionalId}}",
+  "quartoId": "{{quartoId}}",
+  "dataEntrada": "2030-03-02",
+  "dataPrevistaAlta": "2030-03-06",
+  "observacoes": "Em observação"
+}
+
+### Dar alta e liberar vaga
+PATCH {{base}}/internacoes/{{internacaoId}}/alta
+Content-Type: application/json
+
+{"dataEfetivaAlta": "2030-03-05"}
+
+### Consultar vagas
+GET {{base}}/quartos
+
+### Histórico completo
+GET {{base}}/pacientes/{{pacienteId}}/historico
+
+### Agendar cirurgia
+POST {{base}}/cirurgias
+Content-Type: application/json
+
+{
+  "pacienteId": "{{pacienteId}}",
+  "cirurgiaoId": "{{cirurgiaoId}}",
+  "dataHoraPrevista": "2030-04-10T08:00:00",
+  "descricao": "Reparo de tendão",
+  "tipoCirurgia": "Ortopédica",
+  "observacoesPreOperatorias": "Jejum de 8 horas"
+}
+
+### Iniciar cirurgia (obrigatório antes de concluir)
+PATCH {{base}}/cirurgias/{{cirurgiaId}}/iniciar
+Content-Type: application/json
+
+{"dataHoraEfetiva": "2030-04-10T08:10:00"}
+
+### Concluir cirurgia
+PATCH {{base}}/cirurgias/{{cirurgiaId}}/concluir
+Content-Type: application/json
+
+{"observacoesPosOperatorias": "Procedimento sem intercorrências"}
+
+### Emergência com prioridade crítica
+POST {{base}}/emergencias
+Content-Type: application/json
+
+{
+  "pacienteId": "{{pacienteId}}",
+  "profissionalId": "{{profissionalId}}",
+  "dataHora": "2030-05-12T18:00:00",
+  "prioridade": "CRITICA"
+}
